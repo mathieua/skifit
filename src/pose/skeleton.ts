@@ -119,6 +119,8 @@ export interface Frame {
   /** Seconds to hold this pose. */
   hold?: number;
   pin?: Pin;
+  /** Short caption shown while moving into and holding this pose, e.g. "Lower, 3 s". */
+  say?: string;
 }
 
 export type PropShape =
@@ -141,12 +143,17 @@ export interface Move {
   flip?: boolean;
   /** Frame shown when animation is off (default 1, the second pose). */
   key?: number;
+  /** Frame drawn as a faint ghost to show the range of motion (default: the other pose of a
+   * 2-pose move; none for longer loops). false = no ghost. */
+  ghost?: number | false;
 }
 
 const BODY_POINTS: Joint[] = ['hip', 'kneeL', 'kneeR', 'heelL', 'heelR', 'toeL', 'toeR', 'ankleL', 'ankleR', 'tipL', 'tipR', 'elL', 'elR', 'shL', 'shR', 'chest'];
 
 export interface Placed {
   pts: Record<Joint, Pt>;
+  /** Depth of each joint toward the viewer (side view: the figure's left; front view: forward). */
+  depth: Record<Joint, number>;
   headR: number;
 }
 
@@ -165,13 +172,15 @@ function rootFor(sk: Skeleton, view: View, pin: Pin = {}): Pt {
   return [x, y];
 }
 
-function place(sk: Skeleton, view: View, root: Pt): Record<Joint, Pt> {
-  const out = {} as Record<Joint, Pt>;
+function place(sk: Skeleton, view: View, root: Pt): Omit<Placed, 'headR'> {
+  const pts = {} as Record<Joint, Pt>;
+  const depth = {} as Record<Joint, number>;
   for (const k of Object.keys(sk) as Joint[]) {
     const p = project(sk[k], view);
-    out[k] = [p[0] + root[0], p[1] + root[1]];
+    pts[k] = [p[0] + root[0], p[1] + root[1]];
+    depth[k] = view === 'side' ? sk[k][2] : sk[k][0];
   }
-  return out;
+  return { pts, depth };
 }
 
 const ease = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
@@ -210,9 +219,30 @@ export function poseAt(m: Move, sec: number): Placed {
   return between(m, fr[prev], fr[0], ease(Math.min(1, t / d0)));
 }
 
+/** Index of the frame being moved into or held at time `sec` (looped). */
+export function phaseAt(m: Move, sec: number): number {
+  const fr = m.frames;
+  if (fr.length === 1) return 0;
+  let t = sec % duration(m);
+  const order = [0, ...fr.map((_, i) => i).slice(1)];
+  for (const i of order) {
+    const f = fr[i];
+    t -= (i === 0 ? 0 : f.dur ?? 1) + (f.hold ?? 0);
+    if (t < 0) return i;
+  }
+  return 0;
+}
+
+export function ghostFrame(m: Move): number | null {
+  if (m.ghost === false) return null;
+  if (m.ghost !== undefined) return m.ghost;
+  if (m.frames.length !== 2) return null;
+  return (m.key ?? 1) === 1 ? 0 : 1;
+}
+
 export function placeFrame(m: Move, f: Frame): Placed {
   const sk = fk(f.p);
-  return { pts: place(sk, m.view, rootFor(sk, m.view, f.pin)), headR: BONES.headR };
+  return { ...place(sk, m.view, rootFor(sk, m.view, f.pin)), headR: BONES.headR };
 }
 
 function between(m: Move, a: Frame, b: Frame, t: number): Placed {
@@ -228,5 +258,5 @@ function between(m: Move, a: Frame, b: Frame, t: number): Placed {
     const ra = rootFor(fk(a.p), m.view, a.pin), rb = rootFor(fk(b.p), m.view, b.pin);
     root = [ra[0] + (rb[0] - ra[0]) * t, ra[1] + (rb[1] - ra[1]) * t];
   }
-  return { pts: place(sk, m.view, root), headR: BONES.headR };
+  return { ...place(sk, m.view, root), headR: BONES.headR };
 }

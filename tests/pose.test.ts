@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { program } from '../src/program';
 import { moves } from '../src/pose/moves';
-import { duration, fk, poseAt, lerpPose } from '../src/pose/skeleton';
+import { duration, fk, ghostFrame, phaseAt, poseAt, lerpPose } from '../src/pose/skeleton';
 
 const used = new Set<string>();
 for (const e of program.exercises) [e.move, e.easier.move, e.harder.move].forEach((m) => used.add(m));
@@ -42,5 +42,22 @@ describe('pose system', () => {
     expect(a[0]).toBeCloseTo(b[0], 5);
     const top = poseAt(m, 0.2).pts.hip[1], mid = poseAt(m, 2.5).pts.hip[1];
     expect(mid).toBeLessThan(top);
+  });
+  it('every exercise animation has step captions', () => {
+    const ids = program.exercises.flatMap((e) => [e.move, e.easier.move, e.harder.move]);
+    const bare = ids.filter((id) => moves[id].frames.some((f) => !f.say));
+    expect(bare).toEqual([]);
+  });
+  it('the caption follows the pose being moved into', () => {
+    const m = moves['glute-bridge']; // down: hold 0.4; up: dur 1 + hold 2; back down: dur 1.5
+    expect(phaseAt(m, 0.2)).toBe(0);
+    expect(phaseAt(m, 0.6)).toBe(1);
+    expect(phaseAt(m, 3.3)).toBe(1);
+    expect(phaseAt(m, 3.5)).toBe(0);
+    expect(phaseAt(m, duration(m) + 0.6)).toBe(1);
+  });
+  it('the ghost shows the other end of a two-pose move', () => {
+    expect(ghostFrame(moves['glute-bridge'])).toBe(0);
+    expect(ghostFrame(moves['skater'])).toBe(null);
   });
 });

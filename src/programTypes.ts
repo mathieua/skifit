@@ -57,6 +57,10 @@ export interface ExerciseInfo {
   how: [string, string, string];
   knee: string;
   elbow: string;
+  /** Where you should feel it (shown behind the "?" and in the library). */
+  feel: string;
+  /** Common mistakes. */
+  avoid: string[];
   move: string;
   easier: Variant;
   harder: Variant;
@@ -68,6 +72,8 @@ export interface TimedMove {
   cue: string;
   how: [string, string, string];
   seconds: number;
+  /** Where you should feel it. */
+  feel?: string;
   /** Done once per side (left, then right). */
   bothSides?: boolean;
   move: string;

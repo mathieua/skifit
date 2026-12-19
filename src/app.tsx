@@ -1,7 +1,7 @@
 import { createContext } from 'preact';
 import { useCallback, useContext, useEffect, useState } from 'preact/hooks';
 import { ensureProfiles, getActiveProfileId, getSettings, saveSettings, setActiveProfileId, type Profile, type Settings } from './db/repo';
-import { setSoundEnabled } from './platform/sound';
+import { setIgnoreSilentSwitch, setSoundEnabled } from './platform/sound';
 import { useRoute } from './router';
 import { t } from './strings';
 import { Today } from './screens/Today';
@@ -31,6 +31,7 @@ export function App() {
   const load = useCallback(async () => {
     const [profiles, profileId, settings] = await Promise.all([ensureProfiles(t.settings.defaultNames), getActiveProfileId(), getSettings()]);
     setSoundEnabled(settings.soundOn);
+    setIgnoreSilentSwitch(settings.beepOnSilent);
     setState({ profiles, profileId, settings });
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -39,7 +40,7 @@ export function App() {
   const app: AppState = {
     ...state,
     setProfileId: async (id) => { await setActiveProfileId(id); setState({ ...state, profileId: id }); },
-    updateSettings: async (s) => { await saveSettings(s); setSoundEnabled(s.soundOn); setState({ ...state, settings: s }); },
+    updateSettings: async (s) => { await saveSettings(s); setSoundEnabled(s.soundOn); setIgnoreSilentSwitch(s.beepOnSilent); setState({ ...state, settings: s }); },
     reloadProfiles: load,
   };
 

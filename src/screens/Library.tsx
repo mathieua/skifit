@@ -1,4 +1,5 @@
 import { Visual } from '../components/Visual';
+import { ExerciseNotes, TimedNotes } from '../components/Help';
 import { program } from '../program';
 import type { ExerciseInfo, TimedMove, Variant } from '../programTypes';
 import { t } from '../strings';
@@ -51,7 +52,7 @@ function VariantCard({ title, v }: { title: string; v: Variant }) {
   return (
     <div class="card">
       <h3>{title}: {v.name} {v.fromWeek && <span class="chip">{L.variantFrom(v.fromWeek)}</span>}</h3>
-      <Visual move={v.move} label={v.name} compact />
+      <Visual move={v.move} label={v.name} compact captions />
       <p style="margin-top:8px">{v.how}</p>
     </div>
   );
@@ -63,16 +64,10 @@ function ExerciseDetail({ ex }: { ex: ExerciseInfo }) {
     <main class="screen">
       <a href="#/library" class="muted">← {t.common.back}</a>
       <h1 style="margin-top:8px">{ex.name}</h1>
-      <Visual move={ex.move} label={ex.name} />
+      <Visual move={ex.move} label={ex.name} captions />
       <div class="card" style="margin-top:12px">
-        <p><strong>{t.player.goal}:</strong> {ex.goal}</p>
-        <ol class="steps">{ex.how.map((h) => <li>{h}</li>)}</ol>
+        <ExerciseNotes info={ex} cue={cues[0]} />
       </div>
-      <dl class="notes card">
-        {cues[0] && <><dt>{t.player.cue}</dt><dd><strong>{cues[0]}</strong></dd></>}
-        <dt>{t.player.knee}</dt><dd>{ex.knee}</dd>
-        <dt>{t.player.elbow}</dt><dd>{ex.elbow}</dd>
-      </dl>
       <VariantCard title={t.player.easier} v={ex.easier} />
       <VariantCard title={t.player.harder} v={ex.harder} />
     </main>
@@ -84,11 +79,9 @@ function TimedDetail({ m }: { m: TimedMove }) {
     <main class="screen">
       <a href="#/library" class="muted">← {t.common.back}</a>
       <h1 style="margin-top:8px">{m.name}</h1>
-      <Visual move={m.move} label={m.name} />
+      <Visual move={m.move} label={m.name} captions />
       <div class="card" style="margin-top:12px">
-        <p><strong>{m.cue}</strong></p>
-        <ol class="steps">{m.how.map((h) => <li>{h}</li>)}</ol>
-        <p class="muted">{t.player.holdFor(m.seconds)}{m.bothSides ? `, ${L.perSide}` : ''}</p>
+        <TimedNotes m={m} />
       </div>
     </main>
   );

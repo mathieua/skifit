@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp } from '../app';
 import { Scale } from '../components/Scale';
 import { Visual } from '../components/Visual';
+import { ExerciseNotes, HelpButton, TimedNotes } from '../components/Help';
 import { finishSession, getActive, saveActive } from '../db/repo';
 import { fmtClock, fmtDuration } from '../logic/clock';
 import {
@@ -193,8 +194,8 @@ function TimedView({ s, step, left, dispatch }: ViewProps & { step: Extract<Step
   return (
     <>
       <div class="p-body">
-        <Visual move={m.move} label={m.name} compact />
-        <div class="big-name">{m.name}</div>
+        <Visual move={m.move} label={m.name} compact captions />
+        <div class="name-row"><div class="big-name">{m.name}</div><HelpButton title={m.name} move={m.move}><TimedNotes m={m} /></HelpButton></div>
         {side && <div class="side-label">{side}</div>}
         <p><strong>{m.cue}</strong> <span class="muted">· {P.holdFor(m.seconds)}</span></p>
         {s.timer ? <TimerBlock s={s} left={left} label={step.side === 'R' ? P.switchSides : undefined} /> : (
@@ -223,8 +224,8 @@ function IntroView({ s, step, dispatch, week }: ViewProps & { step: Extract<Step
   return (
     <>
       <div class="p-body">
-        <Visual move={move} label={info.name} />
-        <div class="big-name">{info.name}</div>
+        <Visual move={move} label={info.name} captions />
+        <div class="name-row"><div class="big-name">{info.name}</div><HelpButton title={info.name} move={move}><ExerciseNotes info={info} variant={variant} cue={s.exercises[step.ex].target.cue} /></HelpButton></div>
         <div class="target">{targetText(s, step.ex)}</div>
         {variant && <span class="chip">{P.usingVariant(variant.name)}</span>}
         <div class="btn-row">
@@ -238,6 +239,7 @@ function IntroView({ s, step, dispatch, week }: ViewProps & { step: Extract<Step
         </div>
         <dl class="notes">
           <dt>{P.cue}</dt><dd><strong>{s.exercises[step.ex].target.cue}</strong></dd>
+          <dt>{t.help.feel}</dt><dd>{info.feel}</dd>
           <dt>{P.knee}</dt><dd>{info.knee}</dd>
           <dt>{P.elbow}</dt><dd>{info.elbow}</dd>
         </dl>
@@ -260,8 +262,8 @@ function SetView({ s, step, left, dispatch }: ViewProps & { step: Extract<Step, 
   return (
     <>
       <div class="p-body">
-        <Visual move={move} label={info.name} compact />
-        <div class="big-name">{info.name}</div>
+        <Visual move={move} label={info.name} compact captions />
+        <div class="name-row"><div class="big-name">{info.name}</div><HelpButton title={info.name} move={move}><ExerciseNotes info={info} variant={variant} cue={tg.cue} /></HelpButton></div>
         {variant && <span class="chip">{P.usingVariant(variant.name)}</span>}
         <div class="target">{P.setOf(step.set, step.sets)} · {P.target(step.reps, step.seconds, tg.side)}</div>
         {side && <div class="side-label">{side}</div>}
@@ -298,13 +300,16 @@ function describeStep(s: PlayerState, st: Step | undefined): string {
 }
 
 function RestView({ s, step, left, dispatch }: ViewProps & { step: Extract<Step, { t: 'rest' }> }) {
-  const { info } = exName(s, step.ex);
+  const { info, move, variant } = exName(s, step.ex);
   return (
     <>
       <div class="p-body" style="justify-content:center">
         <h1 class="center">{P.rest}</h1>
         <TimerBlock s={s} left={left} />
-        <p class="center muted">{P.nextUp(`${info.name} · ${describeStep(s, s.steps[s.i + 1])}`)}</p>
+        <div class="name-row center-row">
+          <p class="center muted">{P.nextUp(`${info.name} · ${describeStep(s, s.steps[s.i + 1])}`)}</p>
+          <HelpButton title={info.name} move={move}><ExerciseNotes info={info} variant={variant} cue={s.exercises[step.ex].target.cue} /></HelpButton>
+        </div>
         <div class="row" style="justify-content:center">
           <button onClick={() => dispatch({ type: 'addRest', seconds: 15 })}>{P.plus15}</button>
         </div>

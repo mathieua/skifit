@@ -90,6 +90,13 @@ weight, cushion, mat). The skeleton, angles and conventions are documented at th
 `src/pose/skeleton.ts`. To check a new move, open `#/poses` (or `?only=my-move#/poses`)
 to see its key poses side by side and the animation.
 
+Captions under the animation ("Lower, 3 s") are in the `SAY` table at the end of `moves.ts`,
+one per key pose. The other key pose of a two-pose move is drawn as a faint ghost, so you can see
+the range of motion.
+
+The "?" next to an exercise name in the player opens a sheet with the big animation, the steps,
+`feel` (where you should feel it) and `avoid` (common mistakes) from `program.ts`.
+
 ### UI text: `src/strings/en.ts`
 
 Every UI string is in `src/strings/en.ts`. For French, copy it to `fr.ts`, translate the
@@ -128,7 +135,10 @@ clearing Safari's website data, deletes its data.
 
 - **No vibration**: Safari on iPhone does not support the Vibration API. Timers end with three
   beeps and a screen flash instead. (Vibration works on Android.)
-- **Sounds** follow the ring/silent switch; turn it to ring to hear the beeps.
+- **Sounds**: audio can only start after a tap, so the beeps start after your first tap in the
+  app (any tap). With *Beep when the phone is on silent* on (the default, Settings), the beeps play
+  even with the silent switch on, but music from other apps pauses while SkiFit is open. Turn it
+  off to keep your music; then the silent switch mutes the beeps. The volume buttons still apply.
 - **Screen wake lock** needs a recent iOS version; if it's missing, the player shows a tip to set
   Auto-Lock to Never during the session.
 
