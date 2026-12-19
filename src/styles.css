@@ -181,3 +181,17 @@ a.item { color: inherit; text-decoration: none; display: flex; gap: 12px; align-
   .flash.go { animation: none; }
   .bar > div { transition: none; }
 }
+
+/* Stick figure */
+.visual svg .floor { stroke: var(--line); stroke-width: 1.5; }
+.visual svg .fig path { fill: none; stroke: var(--figure); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+.visual svg .fig path.far { stroke: var(--figure-far); }
+.visual svg .fig .head { fill: var(--figure); }
+.visual svg .prop, .visual svg .prop rect { fill: var(--prop); }
+.visual svg .dyn { fill: none; stroke-linecap: round; }
+.visual svg .dyn.band { stroke: var(--accent); stroke-width: 2.2; }
+.visual svg .dyn.weight { stroke: var(--muted); stroke-width: 6; }
+.visual svg .dyn.eyesClosed { stroke: var(--bg); stroke-width: 1.6; }
+.pose-sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pose-sheet .visual { border-radius: 8px; }
+.pose-sheet h3 { font-size: .8rem; margin: 6px 0 0; grid-column: 1 / -1; }

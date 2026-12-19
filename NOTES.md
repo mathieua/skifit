@@ -64,3 +64,47 @@ Then open the "Network" address it prints, on the phone. Add `?date=2027-01-12` 
 - **Wake lock fallback:** I dropped the silent-video trick from the plan (it needs a video file and is
   fragile on iOS). Where the Wake Lock API is missing, the player shows a one-line tip to turn off
   Auto-Lock. Recent iOS versions support Wake Lock, home-screen apps included.
+
+---
+
+## Milestone 2: SVG pose system and animations
+
+**What works**
+- One shared skeleton (`src/pose/skeleton.ts`): a pose is a set of joint angles (torso lean and
+  side bend, neck, hips, knees, ankles, shoulders, elbows, wrists, plus hip/shoulder abduction).
+  The figure is built in 3D and drawn from the side (near limbs dark, far limbs light) or from the
+  front (lateral moves: band walk, lateral lunge, skater, side plank, balance, leg swings, hip and
+  arm circles, adductor stretch).
+- Each move (`src/pose/moves.ts`, data only) is 2–4 key poses with timing in seconds (`dur` into
+  the pose, `hold` in it) and a `pin` that keeps a foot (or a knee, the toes, the hip) in place,
+  so feet don't slide; by default the lowest point sits on the floor. Tweens use ease-in-out at the
+  exercise's tempo: 3 s down on the step-down, tempo squat and calf raise, 2 s squeeze on the bridge.
+- Props as simple shapes: wall, box/step, chair, table, band (follows the joints), anchor post,
+  dumbbells, cushion, mat; a line over the eyes for "eyes closed".
+- 63 animations: all 18 exercises, all 36 variants that need their own picture (a few variants that
+  only change the load or band reuse the base animation), the 6 warm-up moves and the 8 stretches.
+- Library screen: every exercise with its animation, goal, 3 steps, key cue, knee and elbow notes,
+  and the Easier and Harder variants animated; warm-up moves and stretches with their cue and steps.
+- The player shows the animation on the exercise intro, sets, warm-up and stretches; it follows the
+  Easier/Harder choice.
+- With "Reduce motion" on (iPhone: Settings → Accessibility → Motion), figures are shown still.
+- Off-screen figures stop animating (saves battery in the library).
+- Tests: every move referenced in program.ts exists; every frame of every loop stays on screen and
+  above the floor; pinned feet don't slide. 24 unit tests in all.
+- Developer aid: open `#/poses` to see every move's key poses side by side (`?only=id1,id2` to filter).
+
+**Try on the phone**
+- Library → tap a few exercises; watch the step-down (3 s down), the skater (hop and land),
+  the dead bug (opposite arm and leg).
+- Start a session: the intro screen shows the move; tap Easier and the picture changes.
+
+**Decisions you might want to change**
+- Stick figures are deliberately simple; a few front-view poses (figure-4 stretch, face pull,
+  skater's crossed leg) are approximations, since a stick figure can't show rotation well.
+- The Pallof press is drawn from the side with the band anchor beside the body; the anti-rotation
+  idea is in the cue text.
+- Each move's picture is framed to fit its own loop, so lying moves are zoomed a little more than
+  standing ones.
+- Variants that only change the load or band strength (dead bug with band, Pallof closer/farther,
+  lighter band, ham bridge shorter hold, face-pull pause, calf raise two legs) reuse the base
+  animation; the text says what changes.

@@ -10,6 +10,7 @@ import { LogRun } from './screens/LogRun';
 import { History } from './screens/History';
 import { Library } from './screens/Library';
 import { SettingsScreen } from './screens/Settings';
+import { PoseSheet } from './screens/PoseSheet';
 
 export interface AppState {
   profiles: Profile[];
@@ -50,6 +51,7 @@ export function App() {
     case 'history': screen = <History />; break;
     case 'library': screen = <Library id={param} />; break;
     case 'settings': screen = <SettingsScreen />; break;
+    case 'poses': screen = <PoseSheet />; break;
     default: screen = <Today />;
   }
   const tab = path ?? 'today';

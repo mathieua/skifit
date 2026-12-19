@@ -85,7 +85,7 @@ export const en = {
     none: 'None',
     done: 'Done',
     resumed: 'Session restored. Tap Resume when ready.',
-    holdFor: (s: number) => `Hold ${s} s`,
+    holdFor: (s: number) => `${s} s`,
     stretchesDone: 'Stretches',
   },
   run: {

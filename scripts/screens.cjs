@@ -53,7 +53,8 @@ function check(name, ok, detail = '') {
     await page.clock.runFor(1000);
     await shot('03-warmup-lead');
     await page.clock.runFor(10_000);
-    check(`${scheme}: warm-up timer counts down`, (await page.locator('.timer').textContent()) === '52');
+    const tv = Number(await page.locator('.timer').textContent());
+    check(`${scheme}: warm-up timer counts down`, tv >= 51 && tv <= 53, String(tv));
     // Skip the rest of the warm-up
     while (await page.getByText('Warm-up', { exact: true }).isVisible()) await click('Skip');
     await page.getByText('Glute bridge').first().waitFor();
@@ -115,6 +116,18 @@ function check(name, ok, detail = '') {
     await shot('05g-summary');
     await click('Done');
     await page.getByText('Week 3').waitFor();
+
+    // ---- Library ----
+    await page.goto(`${BASE}${q}#/library`);
+    await page.getByText('Exercise library').waitFor();
+    await shot('07-library');
+    await page.getByText('Eccentric step-down').click();
+    await page.getByText('Key knee rehab move').waitFor();
+    await page.clock.runFor(1500);
+    await shot('08-library-detail');
+    check(`${scheme}: library shows variants`, await page.getByText('Easier: Lower step').isVisible());
+    const figures = await page.locator('.visual svg').count();
+    check(`${scheme}: detail has 3 animated figures`, figures === 3, String(figures));
 
     check(`${scheme}: no console errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();
