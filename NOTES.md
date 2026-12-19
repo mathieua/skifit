@@ -81,8 +81,8 @@ Then open the "Network" address it prints, on the phone. Add `?date=2027-01-12` 
   exercise's tempo: 3 s down on the step-down, tempo squat and calf raise, 2 s squeeze on the bridge.
 - Props as simple shapes: wall, box/step, chair, table, band (follows the joints), anchor post,
   dumbbells, cushion, mat; a line over the eyes for "eyes closed".
-- 63 animations: all 18 exercises, all 36 variants that need their own picture (a few variants that
-  only change the load or band reuse the base animation), the 6 warm-up moves and the 8 stretches.
+- 61 animations: the 18 exercises, 29 of the 36 variants (the other 7 only change the load or the
+  band, and reuse the base animation), the 6 warm-up moves and the 8 stretches.
 - Library screen: every exercise with its animation, goal, 3 steps, key cue, knee and elbow notes,
   and the Easier and Harder variants animated; warm-up moves and stretches with their cue and steps.
 - The player shows the animation on the exercise intro, sets, warm-up and stretches; it follows the
