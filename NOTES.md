@@ -15,6 +15,48 @@ Then open the "Network" address it prints, on the phone. Add `?date=2027-01-12` 
 
 ---
 
+## Update: sound fix, richer animations, "?" help
+
+**Sound.** Two likely reasons the beeps were silent on the iPhone:
+1. **The silent switch.** It mutes web audio. The app now asks iOS for a "playback" audio session,
+   so beeps play on silent. Side effect: music from other apps pauses while SkiFit is open. It's
+   a setting: *Settings → Beep when the phone is on silent*, on by default.
+2. **Audio was only unlocked by some buttons.** iOS only lets audio start inside a tap, and it
+   suspends audio when the app goes to the background. Now every tap anywhere unlocks or resumes it,
+   and each beep also tries to resume it. The beeps are also louder and less thin (triangle wave).
+
+I can't test this on a real iPhone from here. To try: open Settings → *Test sound*, with the
+switch on silent, then off. If you still hear nothing, tell me your iOS version. The
+"playback" session needs a recent iOS; on older versions, turn the silent switch off to hear beeps.
+
+**Animations.**
+- A faint **ghost** of the other key pose shows the range of motion (two-pose moves).
+- A **caption** under the figure changes with the movement ("Lower, 3 s", "Squeeze 2 s").
+  Captions show in the player, the "?" sheet and the library.
+- Small **eyes** show which way the figure faces. A soft **shadow** grounds it.
+- In front views, a leg or arm that goes **behind** the body is drawn in grey, like in side
+  views (skater, single-leg balance).
+- **Reworked poses:** face pull and Pallof press are now drawn from the front, child's pose
+  is a proper fold, and the lifted foot in single-leg balance is higher.
+
+**"?" help.** A round "?" next to the exercise name (warm-up, cool-down, sets, and the
+"next up" line during rest) opens a sheet. It shows the big animation with captions, then:
+- the steps;
+- **where you should feel it**;
+- **what to avoid** (2–4 common mistakes);
+- the knee and elbow notes.
+
+Close it with *Close*, a tap outside it, or Escape. The new text is in `program.ts` (`feel`,
+`avoid`). The library detail shows it too.
+
+**Decisions you might want to change**
+- Beep-on-silent is on by default because the beeps matter during sets. Turn it off if you
+  train with music.
+- The "where to feel it" and "avoid" texts are general coaching cues I wrote. Check that they
+  match what you were told.
+
+---
+
 ## Milestone 1: program data, Today, session player (text-only visuals)
 
 **What works**

@@ -43,7 +43,7 @@ const lungeSmall: Pose = { torso: 20, hipL: 30, kneeL: 30, abdL: 15, hipR: 5, ab
 const feetTogether: Pose = { abdL: 3, abdR: 3, ...hands };
 
 // Single-leg stance (front view), left leg standing, right foot lifted behind.
-const oneLeg: Pose = { hipL: 15, kneeL: 20, ankleL: -5, hipR: 20, kneeR: 70, shAbdL: 25, shAbdR: 25 };
+const oneLeg: Pose = { hipL: 15, kneeL: 20, ankleL: -5, hipR: 5, kneeR: 95, ankleR: 20, shAbdL: 25, shAbdR: 25 };
 
 // Skater (front view): land on one leg, the other crossed behind, lean over the stance leg.
 const skateR: Pose = { torso: 25, side: -12, hipR: 45, kneeR: 62, ankleR: -10, abdR: 6, hipL: 10, kneeL: 85, abdL: -22, shL: 45, shAbdL: 15, elL: 30, shR: -10, shAbdR: 45, elR: 20 };
@@ -179,13 +179,13 @@ export const moves: Record<string, Move> = {
     { p: { ...lungeL, shL: 80, elL: 100, shR: 80, elR: 100, shAbdL: 10, shAbdR: 10 }, dur: 1.5, hold: 0.5, pin: { j: 'ankleR', x: -20 } },
   ] },
 
-  'pallof': { view: 'side', props: [{ k: 'post', x: -3, h: 72 }, { k: 'band', a: [-3, 66], b: 'handL' }], frames: [
-    { p: { ...legs(15, 20, -5), shL: 35, elL: 105, shR: 35, elR: 105 }, dur: 1, hold: 0.5 },
-    { p: { ...legs(15, 20, -5), shL: 88, elL: 0, shR: 88, elR: 0 }, dur: 1, hold: 1.5 },
+  'pallof': { view: 'front', props: [{ k: 'post', x: -52, h: 72 }, { k: 'band', a: [-52, 68], b: 'handL' }], frames: [
+    { p: { ...legs(15, 20, -5), abdL: 8, abdR: 8, shL: 35, elL: 110, shAbdL: -20, shR: 35, elR: 110, shAbdR: -20 }, dur: 1, hold: 0.5 },
+    { p: { ...legs(15, 20, -5), abdL: 8, abdR: 8, shL: 80, elL: 0, shAbdL: -14, shR: 80, elR: 0, shAbdR: -14 }, dur: 1, hold: 1.5 },
   ] },
-  'face-pull': { view: 'side', props: [{ k: 'post', x: 62, h: 80 }, { k: 'band', a: [62, 76], b: 'handL' }], frames: [
-    { p: { ...legs(5, 8, -3), shL: 98, elL: 0, shR: 98, elR: 0 }, dur: 1.5, hold: 0.3 },
-    { p: { ...legs(5, 8, -3), shL: 100, shAbdL: 75, elL: 100, shR: 100, shAbdR: 75, elR: 100 }, dur: 1, hold: 0.8 },
+  'face-pull': { view: 'front', props: [{ k: 'band', a: [0, 74], b: 'handL' }, { k: 'band', a: [0, 74], b: 'handR' }], frames: [
+    { p: { ...legs(5, 8, -3), abdL: 6, abdR: 6, shL: 88, shAbdL: 12, elL: 0, shR: 88, shAbdR: 12, elR: 0 }, dur: 1.5, hold: 0.3 },
+    { p: { ...legs(5, 8, -3), abdL: 6, abdR: 6, shL: 90, shAbdL: 85, elL: 95, shR: 90, shAbdR: 85, elR: 95 }, dur: 1, hold: 0.8 },
   ] },
 
   // ---------- C ----------
@@ -333,11 +333,76 @@ export const moves: Record<string, Move> = {
     { p: { ...lungeL, ...hands }, dur: 1.5, hold: 4, pin: { j: 'ankleR', x: -22 } },
   ] },
   'stretch-child': { view: 'side', props: [{ k: 'mat', x: -45, w: 100 }], frames: [
-    { p: { torso: 50, neck: 15, hipL: 130, kneeL: 170, ankleL: 90, hipR: 130, kneeR: 170, ankleR: 90, shL: 110, shR: 110 }, dur: 1.5, hold: 0.5, pin: { j: 'kneeL', x: 10 } },
-    { p: { torso: 95, neck: 10, hipL: 175, kneeL: 170, ankleL: 90, hipR: 175, kneeR: 170, ankleR: 90, shL: 178, shR: 178 }, dur: 2, hold: 4, pin: { j: 'kneeL', x: 10 } },
+    { p: { torso: 40, neck: 10, ...legs(115, 165, 90), shL: 60, elL: 20, shR: 60, elR: 20 }, dur: 1.5, hold: 0.5, pin: { j: 'kneeL', x: 10, y: 2 } },
+    { p: { torso: 100, neck: 30, ...legs(150, 140, 90), shL: 168, shR: 168 }, dur: 2, hold: 4, pin: { j: 'kneeL', x: 10, y: 2 } },
   ] },
   'stretch-forearm': { view: 'side', frames: [
     { p: { ...stand, shL: 90, elL: 0, wrL: 0, shR: 60, elR: 60 }, dur: 1.5, hold: 0.5, pin: { j: 'ankleL', x: -10 } },
     { p: { ...stand, shL: 90, elL: 0, wrL: 70, shR: 70, elR: 40 }, dur: 1.5, hold: 4, pin: { j: 'ankleL', x: -10 } },
   ] },
 };
+
+// Captions shown under the animation (player, help sheet, library), one per frame: what happens
+// while moving into and holding that pose.
+const SAY: Record<string, string[]> = {
+  'glute-bridge': ['Lower slowly', 'Push through heels · squeeze 2 s'],
+  'glute-bridge-short': ['Lower', 'Lift'],
+  'glute-bridge-single': ['Lower slowly', 'Lift on one leg · squeeze'],
+  'split-squat': ['Push up', 'Lower, 2 s · knee over toes'],
+  'split-squat-shallow': ['Push up', 'Lower a little'],
+  'split-squat-db': ['Push up', 'Lower, 2 s · knee over toes'],
+  'band-walk': ['Feet together, stay low', 'Step out · knees push out'],
+  'band-walk-high': ['Feet together, stay low', 'Step out'],
+  'band-walk-ankles': ['Feet together, stay low', 'Step out · knees push out'],
+  'calf-raise': ['Lower, 3 s', 'Rise up · pause'],
+  'calf-raise-single': ['Lower below the step, 3 s', 'Rise up · pause'],
+  'dead-bug': ['Back to start', 'Opposite arm and leg out · back flat', 'Back to start', 'Other side'],
+  'dead-bug-legs': ['Back to start', 'Tap the heel down · back flat', 'Back to start', 'Other leg'],
+  'side-plank': ['Get set', 'Lift hips · hold the line'],
+  'side-plank-knees': ['Get set', 'Lift hips · hold the line'],
+  'side-plank-leg': ['Hold the line', 'Lift the top leg'],
+  'step-up': ['Step down slowly', 'Drive up through the heel'],
+  'step-up-low': ['Step down slowly', 'Drive up through the heel'],
+  'step-up-db': ['Step down slowly', 'Drive up through the heel'],
+  'wall-sit': ['Slide down', 'Hold · knees over ankles'],
+  'wall-sit-high': ['Slide down', 'Hold'],
+  'wall-sit-shift': ['Weight left', 'Weight right'],
+  'ham-bridge': ['Lower', 'Heels into the chair · lift'],
+  'ham-bridge-single': ['Lower', 'One heel into the chair · lift'],
+  'lateral-lunge': ['Push back to the middle', 'Sit back into the hip, 2 s'],
+  'lateral-lunge-small': ['Push back to the middle', 'Small step, sit back'],
+  'lateral-lunge-weight': ['Push back to the middle', 'Sit back into the hip, 2 s'],
+  'pallof': ['Hands to chest', 'Press out · don\u2019t let it turn you'],
+  'face-pull': ['Arms long', 'Pull to the face · elbows high'],
+  'step-down': ['Stand tall', 'Lower, 3 s · tap the heel'],
+  'step-down-low': ['Stand tall', 'Lower, 3 s · tap the heel'],
+  'step-down-high': ['Stand tall', 'Lower, 3 s · tap the heel'],
+  'skater': ['Land soft · hold 1 s', 'Jump sideways', 'Land soft · hold 1 s', 'Jump back'],
+  'skater-step': ['Step and sink · hold', 'Step across · hold'],
+  'skater-hop': ['Land soft · hold 1 s', 'Big jump', 'Land soft · hold 1 s', 'Big jump back'],
+  'balance': ['Small wobbles are fine', 'Keep the hip level'],
+  'balance-wall': ['Fingertips on the wall', 'Keep the hip level'],
+  'balance-cushion': ['Eyes closed', 'Keep the hip level'],
+  'tempo-squat': ['Stand up', 'Lower, 3 s · pause 1 s'],
+  'squat-chair': ['Stand up', 'Sit back to the chair'],
+  'squat-goblet': ['Stand up', 'Lower, 3 s · pause 1 s'],
+  'bird-dog': ['Back to start', 'Reach long · back flat', 'Back to start', 'Other side'],
+  'bird-dog-leg': ['Back to start', 'Leg back · back flat', 'Back to start', 'Other leg'],
+  'bird-dog-hold': ['Back to start', 'Reach and hold 3 s', 'Back to start', 'Other side'],
+  'incline-pushup': ['Push away', 'Lower the chest · body straight'],
+  'incline-pushup-high': ['Push away', 'Lower the chest · body straight'],
+  'incline-pushup-low': ['Push away', 'Lower the chest · body straight'],
+  'march': ['Knee up', 'Other knee'],
+  'leg-swing-front': ['Swing forward', 'Swing back'],
+  'leg-swing-side': ['Swing out', 'Swing across'],
+  'easy-squat': ['Stand up', 'Easy squat'],
+  'stretch-quad': ['Heel to bum', 'Hold · knees together'],
+  'stretch-hip-flexor': ['Kneel tall', 'Tuck the hips forward · hold'],
+  'stretch-hamstring': ['Sit tall', 'Lean from the hips · hold'],
+  'stretch-calf': ['Back heel down', 'Lean in · hold'],
+  'stretch-figure4': ['Ankle over knee', 'Pull the thigh in · hold'],
+  'stretch-adductor': ['Step wide', 'Sit into one side · hold'],
+  'stretch-child': ['Sit back on the heels', 'Reach forward · breathe'],
+  'stretch-forearm': ['Arm straight', 'Pull the fingers back · hold'],
+};
+for (const [id, says] of Object.entries(SAY)) moves[id]?.frames.forEach((f, i) => { if (says[i]) f.say = says[i]; });

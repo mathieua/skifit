@@ -26,7 +26,7 @@ function sampleBackup() {
   return {
     app: 'skifit', schemaVersion: 1, exportedAt: new Date().toISOString(),
     profiles: [{ id: 'p1', name: 'Me' }, { id: 'p2', name: 'Partner' }],
-    settings: { soundOn: true, restDefault: 60, restCore: 45 },
+    settings: { soundOn: true, beepOnSilent: true, restDefault: 60, restCore: 45 },
     sessions, runs: [run('2026-12-30', 20, 2.9), run('2027-01-03', 20, 3.0), run('2027-01-05', 25, 3.6), run('2027-01-09', 25, 3.7)],
   };
 }
@@ -86,6 +86,15 @@ function check(name, ok, detail = '') {
     await click('Easier');
     await click('Begin sets');
     await shot('05-set-reps');
+    await page.getByRole('button', { name: 'How to do Glute bridge' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Glute bridge' });
+    await sheet.waitFor();
+    check(`${scheme}: "?" opens the help sheet`, await sheet.getByText('Where you should feel it').isVisible());
+    await page.clock.runFor(2500);
+    await shot('05a-help');
+    await page.keyboard.press('Escape');
+    await sheet.waitFor({ state: 'detached' });
+    check(`${scheme}: Escape closes the help sheet`, !(await sheet.isVisible()));
     await page.getByRole('button', { name: '+1' }).click();
     check(`${scheme}: rep counter adjusts`, (await page.locator('.counter .value').textContent()) === '16');
     await click('Set done');

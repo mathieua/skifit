@@ -6,10 +6,12 @@ export interface Profile { id: string; name: string }
 
 export interface Settings {
   soundOn: boolean;
+  /** iPhone: beep even with the silent switch on (pauses other apps' music). */
+  beepOnSilent: boolean;
   restDefault: number;
   restCore: number;
 }
-export const DEFAULT_SETTINGS: Settings = { soundOn: true, restDefault: 60, restCore: 45 };
+export const DEFAULT_SETTINGS: Settings = { soundOn: true, beepOnSilent: true, restDefault: 60, restCore: 45 };
 
 export interface SessionRecord {
   id: string;

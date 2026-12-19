@@ -18,8 +18,8 @@ describe('storage', () => {
   it('creates two profiles and default settings', async () => {
     const p = await ensureProfiles(['Me', 'Partner']);
     expect(p.map((x) => x.name)).toEqual(['Me', 'Partner']);
-    expect(await getSettings()).toEqual({ soundOn: true, restDefault: 60, restCore: 45 });
-    await saveSettings({ soundOn: false, restDefault: 75, restCore: 40 });
+    expect(await getSettings()).toEqual({ soundOn: true, beepOnSilent: true, restDefault: 60, restCore: 45 });
+    await saveSettings({ soundOn: false, beepOnSilent: false, restDefault: 75, restCore: 40 });
     expect((await getSettings()).restDefault).toBe(75);
   });
 

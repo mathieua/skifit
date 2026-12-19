@@ -191,6 +191,12 @@ a.item { color: inherit; text-decoration: none; display: flex; gap: 12px; align-
 .visual svg .fig path { fill: none; stroke: var(--figure); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
 .visual svg .fig path.far { stroke: var(--figure-far); }
 .visual svg .fig .head { fill: var(--figure); }
+.visual svg .fig .eye { fill: var(--card); stroke: none; }
+.visual svg .ghost path { fill: none; stroke: var(--figure); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.12; }
+.visual svg .ghost circle { fill: var(--figure); opacity: 0.12; }
+.visual svg .shadow { fill: var(--figure); opacity: 0.08; }
+.visual .say { margin: 2px 0 10px; min-height: 1.6em; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: 0.85rem; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.visual .say:empty { visibility: hidden; }
 .visual svg .prop, .visual svg .prop rect { fill: var(--prop); }
 .visual svg .dyn { fill: none; stroke-linecap: round; }
 .visual svg .dyn.band { stroke: var(--accent); stroke-width: 2.2; }
@@ -217,3 +223,19 @@ details > summary { cursor: pointer; list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 ul.detail { margin: 6px 0 0; padding-left: 1.1em; }
 ul.detail li { padding: 3px 0; border: 0; }
+
+/* Help: "?" button and sheet */
+.name-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.name-row.center-row { justify-content: center; }
+.name-row .big-name { flex: 1; }
+.help-btn { flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 1.25rem; font-weight: 800; line-height: 1; }
+dialog.sheet { border: none; padding: 0; margin: auto 0 0; width: 100%; max-width: 100%; max-height: 92vh; border-radius: 18px 18px 0 0; background: var(--bg); color: var(--text); }
+dialog.sheet::backdrop { background: rgb(0 0 0 / 0.45); }
+.sheet-body { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 12px; overflow-y: auto; max-height: 92vh; }
+.sheet-body h2 { margin: 0; }
+@media (min-width: 640px) { dialog.sheet { margin: auto; max-width: 560px; border-radius: 18px; } }
+ul.avoid { margin: 0; padding-left: 1.1em; }
+label.field.toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+label.field.toggle > span { margin-bottom: 0; }
+label.field.toggle input[type='checkbox'] { flex: none; width: 28px; height: 28px; }
+.help-text { display: block; font-weight: 400; margin-top: 2px; }

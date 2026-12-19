@@ -70,11 +70,16 @@ export function SettingsScreen() {
       </section>
 
       <section class="card">
-        <label class="row spread field">
+        <label class="field toggle">
           <span><strong>{S.sound}</strong></span>
           <input type="checkbox" checked={st.soundOn} onChange={(e) => { const on = (e.target as HTMLInputElement).checked; setSoundEnabled(on); void app.updateSettings({ ...st, soundOn: on }); }} />
         </label>
+        <label class="field toggle" style="margin-top:10px">
+          <span><strong>{S.beepOnSilent}</strong><br /><span class="small muted help-text">{S.beepOnSilentHelp}</span></span>
+          <input type="checkbox" checked={st.beepOnSilent} onChange={(e) => void app.updateSettings({ ...st, beepOnSilent: (e.target as HTMLInputElement).checked })} />
+        </label>
         <button class="small" onClick={() => { unlock(); beepEnd(); }}>{S.testSound}</button>
+        <p class="small muted" style="margin-top:8px">{S.soundHelp}</p>
         <div class="row" style="margin-top:12px">
           <label class="field grow"><span>{S.rest}</span>
             <input type="number" inputMode="numeric" min={15} max={300} value={st.restDefault}
