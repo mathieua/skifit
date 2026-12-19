@@ -30,7 +30,7 @@ export const en = {
     allDone: 'All sessions done this week. Extra is optional.',
     sessionName: (key: string, name: string) => `${key} · ${name}`,
     profile: 'Profile',
-    rpe: (focus: string) => focus,
+    update: 'A new version is ready. Tap to update.',
   },
   player: {
     warmup: 'Warm-up',

@@ -197,9 +197,63 @@ function check(name, ok, detail = '') {
     const figures = await page.locator('.visual svg').count();
     check(`${scheme}: detail has 3 animated figures`, figures === 3, String(figures));
 
+    // ---- Other weeks ----
+    await page.goto(`${BASE}?date=2026-12-19#/`);
+    await page.getByText('Practice', { exact: true }).waitFor();
+    await shot('01b-today-practice');
+    check(`${scheme}: practice before the start`, await page.getByText('in 9 days').isVisible());
+    await page.goto(`${BASE}?date=2027-02-03#/`);
+    await page.getByText('Week 6').waitFor();
+    check(`${scheme}: week 6 targets 2 strength sessions`, (await page.locator('.dot', { hasText: /^[ABC]$/ }).count()) === 2);
+    await page.goto(`${BASE}?date=2027-02-09#/`);
+    await page.getByText('Week 7').waitFor();
+    await shot('01c-today-ski-week');
+    await click('Start stretching');
+    await click('Start cool-down');
+    await page.clock.runFor(8000);
+    await shot('05h-stretch');
+    check(`${scheme}: ski week offers the cool-down alone`, await page.getByText('Standing quad stretch').first().isVisible());
+    page.once('dialog', (d) => d.accept());
+    await click('End');
+    await click('Done');
+
     check(`${scheme}: no console errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+
+  // ---- Offline (service worker) and screen wake lock ----
+  {
+    const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+    await ctx.addInitScript(() => {
+      window.__wl = { requested: 0, released: 0 };
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+        window.__wl.requested++;
+        const s = { released: false, release: async () => { s.released = true; window.__wl.released++; } };
+        return s;
+      } } });
+    });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}#/`);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await ctx.setOffline(true);
+    await page.reload();
+    const todayOk = await page.getByRole('button', { name: /Start session/ }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+    check('offline: the app loads with no network', todayOk);
+    await page.getByRole('button', { name: /Start session/ }).click();
+    await page.getByText('Start warm-up').waitFor();
+    check('wake lock requested when a session starts', (await page.evaluate(() => window.__wl.requested)) >= 1);
+    page.once('dialog', (d) => d.accept());
+    await page.getByRole('button', { name: 'End', exact: true }).click();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await page.getByRole('button', { name: /Start session/ }).waitFor();
+    check('wake lock released after the session', (await page.evaluate(() => window.__wl.released)) >= 1);
+    await page.goto(`${BASE}#/library/skater`);
+    check('offline: library and animations work', await page.locator('.visual svg').first().isVisible());
+    await ctx.close();
+  }
+
   await browser.close();
   const failed = results.filter((r) => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} checks passed`);

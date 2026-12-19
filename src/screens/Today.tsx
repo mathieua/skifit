@@ -6,6 +6,7 @@ import { buildCooldown, buildSession, type PlayerState } from '../logic/player';
 import { sessionPlan } from '../logic/prescription';
 import { nextSession, weekStats, type WeekStats } from '../logic/stats';
 import { daysUntilStart, isoDay, weekContext, weekStart } from '../logic/week';
+import { applyUpdate, onUpdateReady } from '../platform/pwa';
 import { unlock } from '../platform/sound';
 import type { SessionKey } from '../programTypes';
 import { go } from '../router';
@@ -17,6 +18,8 @@ export function Today() {
   const ctx = weekContext(now);
   const [stats, setStats] = useState<WeekStats | null>(null);
   const [active, setActive] = useState<PlayerState | null | undefined>(undefined);
+  const [update, setUpdate] = useState(false);
+  useEffect(() => onUpdateReady(setUpdate), []);
 
   useEffect(() => {
     void (async () => {
@@ -53,13 +56,16 @@ export function Today() {
         <a class="chip" href="#/settings" aria-label={t.today.profile}>{profile?.name}</a>
       </div>
 
+      {update && !active && (
+        <button class="small" style="width:100%;margin-bottom:12px" onClick={() => applyUpdate()}>{t.today.update}</button>
+      )}
       <section class="week-head card">
         <div class="phase">{plan.phase}</div>
         <h1>{ctx.practice ? t.today.practiceTitle : t.today.week(ctx.week)}</h1>
         {!ctx.practice && <p class="muted small">{fmtDate(ws, { day: 'numeric', month: 'short' })} – {fmtDate(we, { day: 'numeric', month: 'short' })}</p>}
         <p><strong>{plan.focus}</strong></p>
         {ctx.practice && <p class="note">{t.today.practice(daysUntilStart(now))}</p>}
-        {plan.note && <p class="note">{plan.note}</p>}
+        {plan.note && !ctx.practice && <p class="note">{plan.note}</p>}
       </section>
 
       {plan.strength.length > 0 && (

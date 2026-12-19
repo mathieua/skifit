@@ -145,3 +145,47 @@ Then open the "Network" address it prints, on the phone. Add `?date=2027-01-12` 
   status, exercise, variant, set, side, reps, seconds, rpe, knee_pain, elbow_pain, minutes, km, note.
 - **Chart colors**: blue for strength, orange for runs; the table view carries the same numbers for
   anyone who can't tell the colors apart.
+
+---
+
+## Milestone 4: install (PWA), offline, wake lock, profiles
+
+**What works**
+- **Installable**: web app manifest (name, icons including a maskable one and the iPhone
+  home-screen icon, standalone display, theme colors). Safari → Share → Add to Home Screen.
+- **Offline**: a service worker caches the whole app (about 175 KB) on the first visit; after that
+  it starts and works with no network. Checked in the Playwright pass: offline reload, a session,
+  the library and its animations.
+- **Updates never interrupt a workout**: a new version downloads in the background, and Today shows
+  "A new version is ready. Tap to update." (not shown while a session is in progress).
+- **Screen wake lock** while the player is open, re-acquired when you come back to the app, released
+  at the end. Where the API is missing, the player shows a tip to set Auto-Lock to Never.
+  Checked in the Playwright pass with a stand-in wake lock.
+- **Profiles**: two profiles ("Me", "Partner"), names editable in Settings, "Use" to switch; each
+  has its own log and its own session in progress. The active profile's name is the chip at the top
+  right of Today (tap it to go to Settings).
+- **README.md**: how to run it, test it, edit `src/program.ts` (and the animations and strings),
+  deploy the `dist/` folder to any static HTTPS host, and install it on the iPhone.
+- Playwright pass: 31 checks, screenshots of every screen in light and dark in `screenshots/`
+  (`light-*` is the full walkthrough; `dark-*` covers Today, Library, History, Settings).
+
+**Try on the phone**
+- Deploy `dist/` (see README) or run `npm run build && npm run preview` and open it from the phone
+  (offline and wake lock need HTTPS, so try those on the deployed copy).
+- Add to Home Screen, open it once, then turn on Airplane mode and open it again.
+- Start a session and leave the phone on the table: the screen should stay on.
+- Settings → rename the profiles; switch to the partner's and back.
+
+**Decisions you might want to change**
+- **The icon** is a simple white figure on blue drawn in SVG (`public/icons/icon.svg`;
+  `node scripts/icons.cjs` re-renders the PNGs).
+- **Settings (sounds, rest times) are shared** by both profiles on the phone; only the logs and
+  in-progress sessions are per profile. Simplest for one phone shared by two people.
+- **Orientation is locked to portrait** in the installed app.
+- **`#/poses`** (the pose sheet) is still reachable by its address; it isn't in the menus.
+
+## Overall status
+
+All four milestones are done and pushed to the `claude/skifit-pwa` branch. Not tested on a real
+iPhone: sounds with the silent switch, the share sheet for exports and the wake lock in a
+home-screen app depend on the iOS version and are worth a quick check on your phone.
