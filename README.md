@@ -108,6 +108,13 @@ in a subfolder. It must be served over HTTPS (needed for offline mode, install a
 
 The app holds no personal data: each phone keeps its own data in the browser.
 
+### GitHub Pages
+
+`.github/workflows/pages.yml` runs the tests, builds the app and publishes it on every push to
+`main`. One-time setup: in the repository's Settings → Pages → Source, choose "GitHub Actions".
+The site is then at `https://<owner>.github.io/<repo>/`. (On a private repository, GitHub Pages
+needs a paid GitHub plan; the published site itself is always public.)
+
 ### Install on the iPhone
 
 Open the site in Safari → Share → Add to Home Screen. Open it once while online; after that it
