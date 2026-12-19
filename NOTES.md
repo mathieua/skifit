@@ -108,3 +108,40 @@ Then open the "Network" address it prints, on the phone. Add `?date=2027-01-12` 
 - Variants that only change the load or band strength (dead bug with band, Pallof closer/farther,
   lighter band, ham bridge shorter hold, face-pull pause, calf raise two legs) reuse the base
   animation; the text says what changes.
+
+---
+
+## Milestone 3: log a run, history, export/import
+
+**What works**
+- **Log a run** (from Today): date (today by default), minutes (pre-filled with the next planned
+  run of the week), km (comma or point), RPE, knee pain (the pain warning shows above 3), note.
+  The week's target is shown on top ("This week: 25 + 30 min").
+- **History**: a per-week chart of strength sessions and runs done against the target (dashed
+  outline), a run-km chart, and the same numbers as a table (tap "Table"). Below, every session and
+  run, newest first; tap a session to see each exercise's sets, variant, RPE and pain; ✕ deletes an
+  entry (after a confirmation). Partial and practice sessions are marked.
+- **Export** (Settings → Data): "Export backup (JSON)" with all profiles, settings, sessions and
+  runs; "Export log (CSV)" with one row per set and one per run (opens in Numbers/Excel/Sheets).
+  On the iPhone both open the share sheet (Save to Files, AirDrop, Mail…).
+- **Import** (Settings → Data): picks a JSON backup, checks it is a SkiFit backup, asks to confirm,
+  then merges it (entries with the same id are replaced, nothing is deleted).
+- Settings also already has the two profiles (rename, switch), sounds on/off with a test beep, and
+  the rest-time defaults (milestone 4 finishes the profile/PWA side).
+- Tests: storage round-trip with resume after a "reload", JSON export/import, CSV format and
+  quoting (28 unit tests). The Playwright pass now logs a run, imports a sample backup, exports
+  CSV and JSON, checks the history and that the second profile has its own empty log (24 checks).
+
+**Try on the phone**
+- Log a run, then look at Today (runs 1/2) and History.
+- Settings → Export backup: save it to Files. Then Import it again: it says how many entries it merged.
+
+**Decisions you might want to change**
+- **Import merges** rather than replacing everything (safer: importing an old backup cannot delete
+  newer entries). To start from scratch you would delete entries in History first.
+- **Which week a run or session counts in** is its calendar date (Monday to Sunday), not the date it was logged.
+- **The CSV** has one row per set (so it's long), plus a row for an exercise skipped with no sets,
+  a row per stretching-only session and a row per run. Columns: profile, type, date, week, session,
+  status, exercise, variant, set, side, reps, seconds, rpe, knee_pain, elbow_pain, minutes, km, note.
+- **Chart colors**: blue for strength, orange for runs; the table view carries the same numbers for
+  anyone who can't tell the colors apart.

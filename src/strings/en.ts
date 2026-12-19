@@ -87,6 +87,7 @@ export const en = {
     resumed: 'Session restored. Tap Resume when ready.',
     holdFor: (s: number) => `${s} s`,
     stretchesDone: 'Stretches',
+    noWakeLock: 'Tip: this browser cannot keep the screen on. Set Auto-Lock to Never during the session.',
   },
   run: {
     title: 'Log a run',
@@ -115,6 +116,10 @@ export const en = {
     deleteConfirm: 'Delete this entry?',
     sets: (d: number, t: number) => `${d}/${t} sets`,
     weekShort: (n: number) => `W${n}`,
+    table: 'Table',
+    week: 'Week',
+    target: 'target',
+    painFlags: (n: number) => plural(n, 'pain flag', 'pain flags'),
   },
   library: {
     title: 'Exercise library',
@@ -144,6 +149,8 @@ export const en = {
     about: 'Everything stays on this device. Export a backup now and then.',
     install: 'Install: in Safari, Share → Add to Home Screen.',
     testSound: 'Test sound',
+    profilesHelp: 'Each profile has its own log and its own session in progress.',
+    restHelp: 'Applies to the next session you start.',
   },
 };
 

@@ -23,9 +23,20 @@ export function openDb(): Promise<IDBDatabase> {
   return dbp;
 }
 
-/** For tests: forget the open connection. */
-export function resetDbHandle() {
+/** Close the connection (tests, and before replacing the database). */
+export async function closeDb() {
+  const p = dbp;
   dbp = null;
+  if (p) (await p).close();
+}
+
+export async function deleteDb() {
+  await closeDb();
+  await new Promise<void>((resolve, reject) => {
+    const req = indexedDB.deleteDatabase(DB_NAME);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
 }
 
 function wrap<T>(req: IDBRequest<T>): Promise<T> {

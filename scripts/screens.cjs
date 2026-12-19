@@ -9,6 +9,28 @@ const BASE = process.argv[2] || 'http://localhost:4173/';
 const OUT = path.join(__dirname, '..', 'screenshots');
 fs.mkdirSync(OUT, { recursive: true });
 
+// Sample log for profile p1: weeks 1–2 complete, one session in week 3.
+function sampleBackup() {
+  const sessions = [];
+  const add = (key, day, done = 20) => sessions.push({
+    id: `sample-${key}-${day}`, profileId: 'p1', kind: 'session', sessionKey: key, week: 1, practice: false, day,
+    startedAt: new Date(`${day}T18:00:00`).getTime(), endedAt: new Date(`${day}T18:40:00`).getTime(), activeMs: 38 * 60000,
+    status: done >= 20 ? 'done' : 'partial', setsDone: done, setsTotal: 20, warmupDone: 8, cooldownDone: 15,
+    exercises: [{ exerciseId: 'glute-bridge', variant: 'base', target: { exerciseId: 'glute-bridge', kind: 'reps', sets: 2, reps: 12, side: null, core: false, cue: '' },
+      sets: [{ set: 1, reps: 12, at: 0 }, { set: 2, reps: 12, at: 0 }], rpe: 6, knee: day === '2027-01-06' ? 4 : 1, elbow: 0 }],
+  });
+  add('A', '2026-12-29'); add('B', '2026-12-31'); add('C', '2027-01-02');
+  add('A', '2027-01-04'); add('B', '2027-01-06'); add('C', '2027-01-08');
+  add('A', '2027-01-11');
+  const run = (date, minutes, km) => ({ id: `run-${date}`, profileId: 'p1', date, minutes, km, rpe: 4, kneePain: 0 });
+  return {
+    app: 'skifit', schemaVersion: 1, exportedAt: new Date().toISOString(),
+    profiles: [{ id: 'p1', name: 'Me' }, { id: 'p2', name: 'Partner' }],
+    settings: { soundOn: true, restDefault: 60, restCore: 45 },
+    sessions, runs: [run('2026-12-30', 20, 2.9), run('2027-01-03', 20, 3.0), run('2027-01-05', 25, 3.6), run('2027-01-09', 25, 3.7)],
+  };
+}
+
 const results = [];
 function check(name, ok, detail = '') {
   results.push({ name, ok, detail });
@@ -116,6 +138,52 @@ function check(name, ok, detail = '') {
     await shot('05g-summary');
     await click('Done');
     await page.getByText('Week 3').waitFor();
+
+    // ---- Log a run ----
+    await page.getByRole('button', { name: 'Log a run' }).click();
+    await page.getByText('This week: 25 + 30 min').waitFor();
+    check(`${scheme}: run minutes prefilled from the plan`, (await page.getByLabel('Minutes').inputValue()) === '25');
+    await page.getByLabel('Distance (km)').fill('3,4');
+    await page.getByRole('radiogroup', { name: 'Effort (RPE 1–10)' }).getByRole('radio', { name: '5' }).click();
+    await shot('10-log-run');
+    await click('Save run');
+    await page.getByText('Week 3').waitFor();
+    check(`${scheme}: run counted on Today`, (await page.locator('section.card', { hasText: 'Runs' }).locator('strong').first().textContent()).trim() === '1 / 2');
+
+    // ---- Settings: import a sample backup ----
+    await page.goto(`${BASE}${q}#/settings`);
+    await page.getByText('Profiles').waitFor();
+    page.once('dialog', (d) => d.accept());
+    await page.locator('input[type=file]').setInputFiles({ name: 'sample.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sampleBackup())) });
+    await page.getByText(/Imported \d+ sessions/).waitFor();
+    await shot('09-settings');
+    check(`${scheme}: import merges the backup`, await page.getByText('Imported 7 sessions and 4 runs.').isVisible());
+    const dl = page.waitForEvent('download');
+    await click('Export log (CSV)');
+    const file = await dl;
+    const csv = fs.readFileSync(await file.path(), 'utf8');
+    check(`${scheme}: CSV export`, file.suggestedFilename().startsWith('skifit-log-') && csv.startsWith('profile,type,date,week'), file.suggestedFilename());
+    const dl2 = page.waitForEvent('download');
+    await click('Export backup (JSON)');
+    const json = JSON.parse(fs.readFileSync(await (await dl2).path(), 'utf8'));
+    check(`${scheme}: JSON backup export`, json.app === 'skifit' && json.sessions.length === 8 && json.runs.length === 5, `${json.sessions.length} sessions`);
+
+    // ---- History ----
+    await page.goto(`${BASE}${q}#/history`);
+    await page.getByText('Per week').waitFor();
+    await shot('06-history');
+    await page.locator('details summary', { hasText: 'Session A' }).first().click();
+    await shot('06b-history-detail');
+    check(`${scheme}: history lists sessions and runs`, (await page.locator('ul.list > li').count()) === 13);
+    check(`${scheme}: week 2 shows 3/3 in the table`, await page.locator('table').evaluate((t) => t.rows[2].textContent.includes('3 / 3')));
+
+    // ---- Profiles: the partner has an empty log ----
+    await page.goto(`${BASE}${q}#/settings`);
+    await page.getByRole('button', { name: 'Use' }).click();
+    await page.goto(`${BASE}${q}#/history`);
+    check(`${scheme}: second profile has its own log`, await page.getByText('Nothing logged yet.').waitFor({ timeout: 5000 }).then(() => true, () => false));
+    await page.goto(`${BASE}${q}#/settings`);
+    await page.getByRole('button', { name: 'Use' }).click();
 
     // ---- Library ----
     await page.goto(`${BASE}${q}#/library`);

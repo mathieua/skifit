@@ -13,6 +13,8 @@
   --figure: #1b2530;
   --figure-far: #93a1ae;
   --prop: #c9d2db;
+  --series-1: #257de0;
+  --series-2: #f47230;
   --radius: 16px;
   --tap: 56px;
   color-scheme: light dark;
@@ -33,6 +35,8 @@
     --figure: #e8eef4;
     --figure-far: #6c7a88;
     --prop: #3a4552;
+    --series-1: #338ced;
+    --series-2: #e76624;
   }
 }
 
@@ -195,3 +199,21 @@ a.item { color: inherit; text-decoration: none; display: flex; gap: 12px; align-
 .pose-sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .pose-sheet .visual { border-radius: 8px; }
 .pose-sheet h3 { font-size: .8rem; margin: 6px 0 0; grid-column: 1 / -1; }
+
+/* History chart */
+.chart .s1 { fill: var(--series-1); }
+.chart .s2 { fill: var(--series-2); }
+.chart .target { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 2; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart text.now { fill: var(--text); font-weight: 700; }
+.chart text.val { fill: var(--text); }
+.legend i.s1 { background: var(--series-1); }
+.legend i.s2 { background: var(--series-2); }
+.legend i.tg { border: 1px dashed var(--muted); }
+.chart table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.chart th, .chart td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.pain { color: var(--warn); font-weight: 600; }
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+ul.detail { margin: 6px 0 0; padding-left: 1.1em; }
+ul.detail li { padding: 3px 0; border: 0; }

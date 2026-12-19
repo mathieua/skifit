@@ -133,7 +133,7 @@ export function Player() {
         </>
       )}
       {restored && <p class="note">{P.resumed}</p>}
-      {!wakeLockSupported() && step.t !== 'summary' && s.i === 0 && <p class="muted small">Tip: this browser cannot keep the screen on; set Auto-Lock to Never during the session.</p>}
+      {!wakeLockSupported() && step.t !== 'summary' && s.i === 0 && <p class="muted small">{P.noWakeLock}</p>}
       <StepView s={s} step={step} left={left} dispatch={dispatch} week={s.week} />
     </main>
   );
